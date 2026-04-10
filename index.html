@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Formula Calculator</title>
+
+<style>
+body {
+    margin: 0;
+    background: #1e1e1e;
+    color: white;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: #2a2a2a;
+    padding: 16px;
+    border-radius: 16px;
+    width: 92%;
+    max-width: 400px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+select, input {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 12px;
+    border: none;
+    background: #3a3a3a;
+    color: white;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+input {
+    outline: none;
+}
+
+.output {
+    margin-top: 14px;
+    font-size: 18px;
+    padding: 10px;
+    background: #222;
+    border-radius: 12px;
+    min-height: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Formula Calculator</h2>
+
+    <select id="formula" onchange="updateFields()">
+        <option>PHYSICAL DAMAGE</option>
+        <option>ENERGY DAMAGE</option>
+        <option>MAGIC DAMAGE</option>
+        <option>HOLY DAMAGE</option>
+        <option>HIT CHANCE</option>
+    </select>
+
+    <div id="inputs"></div>
+
+    <div class="output" id="output"></div>
+</div>
+
+<script>
+let activeFields = {}
+
+function createInput(name) {
+    let input = document.createElement("input")
+    input.placeholder = name
+    input.inputMode = "decimal"
+    input.oninput = calculate
+    activeFields[name] = input
+    return input
+}
+
+function updateFields() {
+    let container = document.getElementById("inputs")
+    container.innerHTML = ""
+    activeFields = {}
+
+    let type = document.getElementById("formula").value
+
+    let fields = []
+
+    if (type === "PHYSICAL DAMAGE") fields = ["XST","YDE"]
+    if (type === "ENERGY DAMAGE") fields = ["XCO","YID","Z"]
+    if (type === "MAGIC DAMAGE") fields = ["XIN","YIN","YRE"]
+    if (type === "HOLY DAMAGE") fields = ["XDE","YSA"]
+    if (type === "HIT CHANCE") fields = ["XSP","YSP"]
+
+    fields.forEach(f => container.appendChild(createInput(f)))
+}
+
+function calculate() {
+    try {
+        let type = document.getElementById("formula").value
+        let result = ""
+
+        if (type === "PHYSICAL DAMAGE") {
+            let xst = parseFloat(activeFields["XST"].value)
+            let yde = parseFloat(activeFields["YDE"].value)
+            result = xst - yde / 1.25
+        }
+
+        if (type === "ENERGY DAMAGE") {
+            let xco = parseFloat(activeFields["XCO"].value)
+            let yid = parseFloat(activeFields["YID"].value)
+            let z = (activeFields["Z"].value || "").toUpperCase()
+
+            if (z === "EW") result = xco - yid
+            else if (xco > yid) result = xco + (xco / 2) - yid
+            else result = 0
+        }
+
+        if (type === "MAGIC DAMAGE") {
+            let xin = parseFloat(activeFields["XIN"].value)
+            let yin = parseFloat(activeFields["YIN"].value)
+            let yre = parseFloat(activeFields["YRE"].value)
+
+            if (yin > yre) result = xin + (yin / 2) - yre
+            else result = xin - yre
+        }
+
+        if (type === "HOLY DAMAGE") {
+            let xde = parseFloat(activeFields["XDE"].value)
+            let ysa = parseFloat(activeFields["YSA"].value)
+
+            if (xde > ysa) result = xde + (xde / 2) - ysa
+            else result = xde - ysa
+        }
+
+        if (type === "HIT CHANCE") {
+            let xsp = parseFloat(activeFields["XSP"].value)
+            let ysp = parseFloat(activeFields["YSP"].value)
+            let x = xsp - ysp
+
+            if (x <= 0) result = "Miss"
+            else if (x >= 100) result = "Hit"
+            else {
+                let roll = Math.floor(Math.random() * 100) + 1
+                result = `Roll: ${roll} -> ${roll >= x ? "Hit" : "Miss"}`
+            }
+        }
+
+        document.getElementById("output").innerText = result
+    } catch {
+        document.getElementById("output").innerText = ""
+    }
+}
+
+updateFields()
+</script>
+
+</body>
+</html>
